@@ -11,7 +11,7 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&family=Lora:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,300;0,700;1,300&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;600&family=Space+Grotesk:wght@400;600&family=Special+Elite&family=Playpen+Sans&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&family=Cardo:ital,wght@0,400;0,700;1,400&family=Baskervville:ital@0;1&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Amatic+SC:wght@700&family=Rozha+One&family=Italiana&family=Prata&family=Syne:wght@500;700&display=swap" rel="stylesheet">
   </Fragment>
 
-  <div x-data="adminApp()" class="flex h-screen flex-col overflow-hidden bg-[#FBF9F5]">
+  <div x-data="adminApp" class="flex h-screen flex-col overflow-hidden bg-[#FBF9F5]">
 
     <!-- 1. ECRANUL DE LOGIN -->
     <template x-if="!isAuthenticated">
