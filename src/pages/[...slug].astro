@@ -1,17 +1,11 @@
 ---
+export const prerender = false;
+
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // Forțăm valorile direct pentru a fi 100% siguri că nu pleacă goale spre client
 const supabaseUrl = "https://dllcpmsbfujauzsycfbj.supabase.co";
 const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsbGNwbXNiZnVqYXV6c3ljZmJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NTIwNDcsImV4cCI6MjEwODUyODA0N30.xVVtGFv3OX2IIpBYJ4723xJrOCZimNa51NPnM_Ryuoc";
-
-// Funcția obligatorie cerută de Astro pentru rutele dinamice statice
-export function getStaticPaths() {
-  return [
-    { params: { slug: undefined } },
-    { params: { slug: 'index' } }
-  ];
-}
 ---
 <BaseLayout title="Revistă Săptămânală de Slow Journalism">
   <!-- Bară de Progres la Scroll (Verde Smarald) -->
@@ -23,6 +17,24 @@ export function getStaticPaths() {
     
     <!-- Header Dinamic -->
     <div id="rendered-header"></div>
+
+    <!-- Pop-up Fullscreen Citire Articol -->
+    <div id="il-reader-modal" class="fixed inset-0 z-50 hidden bg-stone-950/90 backdrop-blur-xs p-4 md:p-8 overflow-y-auto">
+      <button
+        id="il-reader-close-btn"
+        type="button"
+        aria-label="Închide fereastra"
+        class="fixed top-5 right-5 z-[60] w-11 h-11 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center text-lg font-bold shadow-lg transition cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <article class="max-w-3xl mx-auto my-6 bg-[#FBF9F5] text-stone-900 rounded-lg shadow-2xl border border-stone-300 p-6 md:p-12 font-serif">
+        <div id="il-reader-tag" class="text-xs font-sans uppercase tracking-widest text-amber-800 font-bold mb-2"></div>
+        <h2 id="il-reader-title" class="text-2xl md:text-4xl font-bold text-stone-900 mb-6 pb-4 border-b border-stone-200"></h2>
+        <div id="il-reader-body" class="prose max-w-none text-base md:text-lg leading-relaxed text-stone-800 space-y-4"></div>
+      </article>
+    </div>
 
     <!-- Conținut Principal -->
     <main class="max-w-5xl mx-auto px-4 py-10 flex-grow w-full" id="rendered-content">
@@ -217,6 +229,369 @@ export function getStaticPaths() {
                   </div>
                 `;
               }).join('');
+
+contentContainer.querySelectorAll('#il-img-toolbar, #il-img-resize-handle, #il-img-drop-indicator, #il-img-drag-ghost').forEach((el) => el.remove());
+contentContainer.querySelectorAll('img').forEach((img) => {
+  img.classList.remove('il-img-selected', 'il-img-dragging');
+  img.removeAttribute('contenteditable');
+  if (img.dataset.ilLayout === 'inline' || (img.style.display || '').includes('inline')) {
+    img.style.float = 'none';
+    img.style.clear = 'none';
+    img.style.display = 'inline-block';
+    img.style.verticalAlign = img.style.verticalAlign || 'top';
+  }
+});
+              // Curățăm controalele din studio și butoanele de inserare imagine în revista live
+              contentContainer.querySelectorAll('.il-col-resizer, .il-col-mode-bar, .il-col-img-btn').forEach((el) => el.remove());
+              contentContainer.querySelectorAll('.il-history-toolbar, .il-history-del-btn, .il-history-move-btn, .il-history-bg-btn, .il-history-bg-popover, .il-history-map-toggle-btn, .il-history-map-editor, .il-history-map-remove-btn, .il-history-spacer').forEach((el) => el.remove());
+
+              contentContainer.querySelectorAll('.il-history-row').forEach((row) => {
+                row.style.display = 'flex';
+                row.style.alignItems = 'stretch';
+                row.style.gap = '12px';
+
+                const ctrlCol = row.querySelector('.il-history-ctrl-col');
+                if (ctrlCol) ctrlCol.remove();
+
+                const timelineCol = row.querySelector('.il-history-timeline-col');
+                if (timelineCol) {
+                  timelineCol.style.flex = '0 0 48px';
+                  timelineCol.style.width = '48px';
+                  timelineCol.style.display = 'flex';
+                  timelineCol.style.flexDirection = 'column';
+                  timelineCol.style.alignItems = 'center';
+                }
+
+                const circle = row.querySelector('.il-history-circle');
+                if (circle) {
+                  circle.style.width = '40px';
+                  circle.style.height = '40px';
+                  circle.style.flex = '0 0 40px';
+                  circle.style.margin = '0 auto';
+                }
+
+                const colText = row.querySelector('.il-history-col-text');
+                if (colText) {
+                  colText.style.flex = '1 1 0%';
+                  colText.style.minWidth = '0';
+                  colText.style.overflowWrap = 'break-word';
+
+                  const mapRow = colText.querySelector('.il-history-map-row');
+                  if (mapRow) {
+                    const isEnabled = mapRow.dataset.mapEnabled === 'true';
+                    const rawUrl = (mapRow.dataset.mapUrl || '').trim();
+                    const isSafeHttp = /^https?:\/\//i.test(rawUrl);
+
+                    if (!isEnabled || !isSafeHttp) {
+                      mapRow.remove();
+                    } else {
+                      mapRow.style.display = 'flex';
+                      let linkEl = mapRow.querySelector('.il-history-map-link');
+                      if (!linkEl) {
+                        linkEl = document.createElement('a');
+                        linkEl.className = 'il-history-map-link inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-[#1e3a8a] hover:underline w-fit';
+                        linkEl.textContent = '🗺️ Vezi pe hartă ↗';
+                        mapRow.appendChild(linkEl);
+                      }
+                      linkEl.href = rawUrl;
+                      linkEl.target = '_blank';
+                      linkEl.rel = 'noopener noreferrer';
+                      linkEl.style.display = 'inline-flex';
+                    }
+                  }
+                }
+              });
+
+              contentContainer.querySelectorAll('.il-history-layers [contenteditable]').forEach((el) => {
+                el.removeAttribute('contenteditable');
+              });
+
+              contentContainer.querySelectorAll('button').forEach((btn) => {
+                const txt = (btn.textContent || '').trim();
+                if (txt.includes('Poză') || txt.includes('Imagine')) {
+                  btn.remove();
+                }
+              });
+
+              const readerModal = document.getElementById('il-reader-modal');
+              const readerCloseBtn = document.getElementById('il-reader-close-btn');
+              const readerTagEl = document.getElementById('il-reader-tag');
+              const readerTitleEl = document.getElementById('il-reader-title');
+              const readerBodyEl = document.getElementById('il-reader-body');
+              const readerArticleBox = readerModal?.querySelector('article');
+
+              const closeReader = () => {
+                if (!readerModal) return;
+                readerModal.classList.add('hidden');
+                document.body.style.overflow = '';
+                contentContainer.querySelectorAll('[data-card-id]').forEach((c) => {
+                  c.style.display = c.dataset.prevDisplay || '';
+                });
+              };
+
+              readerCloseBtn?.addEventListener('click', closeReader);
+              readerModal?.addEventListener('click', (e) => {
+                if (e.target === readerModal) closeReader();
+              });
+              document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeReader();
+              });
+
+              const openFullColumnModal = ({ title, subtitle, fullHtml, bgStyle }) => {
+                if (!readerModal || !readerArticleBox) return;
+                contentContainer.querySelectorAll('[data-card-id]').forEach((c) => {
+                  c.dataset.prevDisplay = c.style.display;
+                  c.style.display = 'none';
+                });
+                readerArticleBox.style.background = bgStyle || '#ffffff';
+                if (readerTagEl) {
+                  readerTagEl.innerHTML = subtitle || '';
+                  readerTagEl.style.display = subtitle ? 'block' : 'none';
+                }
+                if (readerTitleEl) {
+                  readerTitleEl.innerHTML = title || 'Articol';
+                }
+                if (readerBodyEl) {
+                  readerBodyEl.innerHTML = fullHtml || '';
+                }
+                readerModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+              };
+
+              contentContainer.querySelectorAll('.il-article-card').forEach((card) => {
+                card.addEventListener('click', () => {
+                  openFullColumnModal({
+                    title: card.querySelector('.il-card-title')?.innerHTML || 'Articol',
+                    subtitle: card.querySelector('.il-card-tag')?.innerHTML || '',
+                    fullHtml: card.querySelector('.il-card-fullbody')?.innerHTML || card.querySelector('.il-card-summary')?.innerHTML || '',
+                    bgStyle: card.style.background || '#ffffff'
+                  });
+                });
+              });
+
+              contentContainer.querySelectorAll('.grid').forEach((grid) => {
+                const hasCustomWidth = Array.from(grid.children).some((c) => c.style && c.style.width);
+                if (hasCustomWidth) {
+                  grid.style.display = 'flex';
+                  grid.style.flexWrap = 'nowrap';
+                  grid.style.alignItems = 'stretch';
+                }
+              });
+
+              const DESK_STORAGE_KEY = `il_desk_v1_${currentSlug}`;
+              let savedDeskState = JSON.parse(localStorage.getItem(DESK_STORAGE_KEY) || '{}');
+              let highestZ = 30;
+
+              const saveDeskState = () => {
+                localStorage.setItem(DESK_STORAGE_KEY, JSON.stringify(savedDeskState));
+              };
+
+              const clampToContainer = (card, container, x, y) => {
+                const pad = 12;
+                const topMin = 52;
+                const maxX = Math.max(pad, container.clientWidth - card.offsetWidth - pad);
+                const maxY = Math.max(topMin, (container.dataset.baseHeight ? Number(container.dataset.baseHeight) : container.clientHeight) - 20);
+                return {
+                  x: Math.min(Math.max(pad, x), maxX),
+                  y: Math.max(topMin, Math.min(y, Math.max(topMin, maxY)))
+                };
+              };
+
+              const syncDeskHeight = (container, cardsList) => {
+                const baseH = Number(container.dataset.baseHeight || 220);
+                const visibleCards = cardsList.filter((c) => c.style.display !== 'none');
+
+                let articleBottom = 0;
+                const containerRect = container.getBoundingClientRect();
+                const nonCardCols = Array.from(container.querySelectorAll('.group\\/col')).filter(
+                  (col) => col.dataset.displayMode !== 'card' && col.style.display !== 'none'
+                );
+
+                nonCardCols.forEach((col) => {
+                  const rect = col.getBoundingClientRect();
+                  if (rect.height > 0) {
+                    const relBottom = rect.bottom - containerRect.top + 24;
+                    if (relBottom > articleBottom) {
+                      articleBottom = relBottom;
+                    }
+                  }
+                });
+
+                if (visibleCards.length === 0) {
+                  container.style.height = '';
+                  container.style.minHeight = articleBottom > 0 ? `${articleBottom}px` : '';
+                  return;
+                }
+
+                let maxCardBottom = 0;
+                visibleCards.forEach((c) => {
+                  const topVal = parseFloat(c.style.top) || 56;
+                  const bottom = topVal + c.offsetHeight + 28;
+                  if (bottom > maxCardBottom) {
+                    maxCardBottom = bottom;
+                  }
+                });
+
+                const targetHeight = Math.max(baseH, articleBottom, maxCardBottom);
+                container.style.minHeight = `${targetHeight}px`;
+                container.style.height = maxCardBottom > Math.max(baseH, articleBottom) ? `${maxCardBottom}px` : '';
+              };
+
+              Array.from(contentContainer.children).forEach((tplWrapper, tplIdx) => {
+                const cardCols = Array.from(tplWrapper.querySelectorAll('[data-display-mode="card"]'));
+                if (cardCols.length === 0) return;
+
+                tplWrapper.style.position = 'relative';
+                tplWrapper.style.overflow = 'visible';
+
+                const topBar = document.createElement('div');
+                topBar.className = 'flex justify-end mb-2 relative z-20';
+
+                const toggleBtn = document.createElement('button');
+                toggleBtn.type = 'button';
+                toggleBtn.className = 'bg-stone-900 hover:bg-stone-800 text-white text-xs font-sans font-semibold px-3 py-1.5 rounded shadow-sm cursor-pointer transition';
+                toggleBtn.textContent = `Ascunde cardurile (${cardCols.length})`;
+                topBar.appendChild(toggleBtn);
+                tplWrapper.prepend(topBar);
+
+                const createdCards = [];
+
+                cardCols.forEach((col, colIdx) => {
+                  const headingEl = col.querySelector('h1, h2, h3, h4, b, strong');
+                  const titleHtml = headingEl ? headingEl.innerHTML : 'Articol';
+                  const allParas = Array.from(col.querySelectorAll('p'));
+                  const subtitleHtml = allParas.length > 1 ? allParas[0].innerHTML : '';
+                  const bodySourceNodes = allParas.length > 1 ? allParas.slice(1) : allParas;
+                  const excerptText = bodySourceNodes.map((p) => p.textContent || '').join(' ').trim() || (col.textContent || '').trim();
+
+                  const cloneCol = col.cloneNode(true);
+                  cloneCol.querySelectorAll('.il-col-mode-bar, .il-col-resizer, .il-col-img-btn, button').forEach((n) => n.remove());
+                  const fullHtml = cloneCol.innerHTML;
+
+                  const colBgColor = col.style.backgroundColor || '';
+                  const colBgImage = col.style.backgroundImage || '';
+                  const colBg = col.style.background || '';
+                  const effectiveBg = colBgImage || colBgColor || colBg || '#ffffff';
+
+                  col.style.display = 'none';
+
+                  const cardId = `tpl-${tplIdx}-col-${colIdx}`;
+                  const cardEl = document.createElement('div');
+                  cardEl.dataset.cardId = cardId;
+                  cardEl.style.position = 'absolute';
+                  cardEl.style.width = 'min(320px, 90%)';
+                  cardEl.style.borderRadius = '12px';
+                  cardEl.style.padding = '16px';
+                  cardEl.style.background = effectiveBg;
+                  cardEl.style.border = '1px solid rgba(28, 25, 23, 0.14)';
+                  cardEl.style.boxShadow = '0 12px 24px rgba(15, 23, 42, 0.16), 0 3px 7px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255,255,255,0.8)';
+                  cardEl.style.cursor = 'grab';
+                  cardEl.style.userSelect = 'none';
+                  cardEl.style.touchAction = 'none';
+                  cardEl.style.transition = 'box-shadow 0.15s ease, opacity 0.15s ease';
+
+                  cardEl.innerHTML = `
+                    <h3 class="font-serif text-lg font-bold text-stone-900 leading-snug mb-1">${titleHtml}</h3>
+                    ${subtitleHtml ? `<div class="text-xs font-semibold text-stone-700 mb-2">${subtitleHtml}</div>` : ''}
+                    <div class="font-serif text-sm text-stone-800 leading-[1.45] overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical;">${excerptText}</div>
+                    <div class="font-bold text-stone-900 text-sm mt-0.5">...</div>
+                    <button type="button" class="il-open-card-link mt-2 inline-block text-xs font-sans font-bold text-red-600 hover:text-red-700 underline cursor-pointer bg-transparent border-0 p-0">
+                      apasa aici pt a citi articolul
+                    </button>
+                  `;
+
+                  tplWrapper.appendChild(cardEl);
+                  createdCards.push(cardEl);
+
+                  if (!tplWrapper.dataset.baseHeight) {
+                    tplWrapper.dataset.baseHeight = String(Math.max(240, cardEl.offsetHeight + 80));
+                  }
+
+                  const savedPos = savedDeskState[cardId] || {
+                    x: 16 + colIdx * 36,
+                    y: 56 + colIdx * 24,
+                    z: 30 + tplIdx * 5 + colIdx
+                  };
+                  highestZ = Math.max(highestZ, savedPos.z || 30);
+                  cardEl.style.zIndex = String(savedPos.z || 30);
+
+                  const clamped = clampToContainer(cardEl, tplWrapper, savedPos.x, savedPos.y);
+                  cardEl.style.left = `${clamped.x}px`;
+                  cardEl.style.top = `${clamped.y}px`;
+                  savedDeskState[cardId] = { x: clamped.x, y: clamped.y, z: savedPos.z || 30 };
+
+                  let isDragging = false;
+                  let startX = 0;
+                  let startY = 0;
+                  let origX = clamped.x;
+                  let origY = clamped.y;
+
+                  cardEl.addEventListener('pointerdown', (e) => {
+                    if (e.target.closest('.il-open-card-link')) return;
+                    isDragging = true;
+                    cardEl.style.cursor = 'grabbing';
+                    cardEl.style.opacity = '0.78';
+                    highestZ += 1;
+                    cardEl.style.zIndex = String(highestZ);
+                    cardEl.setPointerCapture(e.pointerId);
+
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    origX = parseFloat(cardEl.style.left) || 0;
+                    origY = parseFloat(cardEl.style.top) || 0;
+                  });
+
+                  cardEl.addEventListener('pointermove', (e) => {
+                    if (!isDragging) return;
+                    const nextX = Math.max(12, Math.min(tplWrapper.clientWidth - cardEl.offsetWidth - 12, origX + (e.clientX - startX)));
+                    const nextY = Math.max(52, origY + (e.clientY - startY));
+                    cardEl.style.left = `${nextX}px`;
+                    cardEl.style.top = `${nextY}px`;
+                    savedDeskState[cardId] = { x: nextX, y: nextY, z: highestZ };
+                    syncDeskHeight(tplWrapper, createdCards);
+                  });
+
+                  const stopDrag = (e) => {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    cardEl.style.cursor = 'grab';
+                    cardEl.style.opacity = '1';
+                    if (cardEl.hasPointerCapture(e.pointerId)) {
+                      cardEl.releasePointerCapture(e.pointerId);
+                    }
+                    saveDeskState();
+                    syncDeskHeight(tplWrapper, createdCards);
+                  };
+
+                  cardEl.addEventListener('pointerup', stopDrag);
+                  cardEl.addEventListener('pointercancel', stopDrag);
+
+                  cardEl.querySelector('.il-open-card-link')?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openFullColumnModal({
+                      title: titleHtml,
+                      subtitle: subtitleHtml,
+                      fullHtml,
+                      bgStyle: effectiveBg
+                    });
+                  });
+                });
+
+                saveDeskState();
+                syncDeskHeight(tplWrapper, createdCards);
+
+                toggleBtn.addEventListener('click', () => {
+                  const anyHidden = createdCards.some((c) => c.style.display === 'none');
+                  createdCards.forEach((c) => {
+                    c.style.display = anyHidden ? '' : 'none';
+                  });
+                  toggleBtn.textContent = anyHidden
+                    ? `Ascunde cardurile (${createdCards.length})`
+                    : `Arată cardurile (${createdCards.length})`;
+                  syncDeskHeight(tplWrapper, createdCards);
+                });
+              });
             } else {
               contentContainer.innerHTML = `
                 <div class="text-center py-16 font-serif text-stone-500 w-full">

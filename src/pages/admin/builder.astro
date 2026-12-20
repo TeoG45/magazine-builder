@@ -585,7 +585,7 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
                       @dragover.prevent="onDragOver($event)"
                       @drop="onDropImage($event, index)"
                       @dragend="onDragEnd($event)"
-                      @blur="currentPage.elements[index].html = $event.target.innerHTML; saveCurrentPage()"
+                      @blur="(() => { const c = $event.target.cloneNode(true); c.querySelectorAll('.il-col-resizer, .il-col-mode-bar, .il-history-toolbar, .il-history-del-btn, .il-history-move-btn, .il-history-bg-btn, .il-history-bg-popover, .il-history-map-toggle-btn').forEach((n) => n.remove()); currentPage.elements[index].html = c.innerHTML; saveCurrentPage(); })()"
                       x-html="el.html"
                     ></div>
                   </div>
@@ -915,7 +915,10 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
             headerTitle: 'IMAGINEA LUMII',
             elements: []
           },
-
+readerModalOpen: false,
+readerTag: '',
+readerTitle: '',
+readerBodyHtml: '',
           fontList: [
             { name: 'Playfair Display (Serif Elegant)', value: '"Playfair Display", serif' },
             { name: 'Cormorant Garamond (Serif Literar)', value: '"Cormorant Garamond", serif' },
@@ -1020,7 +1023,7 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
             {
               name: 'Eseu 1 Coloană (Centrat 75%)',
               category: 'Șabloane',
-              html: '<div class="max-w-2xl mx-auto font-serif text-stone-800 my-6 space-y-4 leading-relaxed"><p class="text-lg italic text-stone-700">Paragraf introductiv de impact, scris cu font literar amplu...</p><p>Continuarea textului pe o singură coloană curată, ideală pentru eseuri lungi, editoriale de opinie sau confesiuni culturale.</p></div>'
+              html: '<div class="max-w-2xl mx-auto font-serif text-stone-800 my-6 space-y-4 leading-relaxed group/col relative"><p class="text-lg italic text-stone-700">Paragraf introductiv de impact, scris cu font literar amplu...</p><p>Continuarea textului pe o singură coloană curată, ideală pentru eseuri lungi, editoriale de opinie sau confesiuni culturale.</p></div>'
             },
             {
               name: 'Articol 2 Coloane (Revistă)',
@@ -1040,24 +1043,91 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
             {
               name: 'Imagine deasupra Textului',
               category: 'Șabloane',
-              html: '<div class="my-6 font-serif"><div class="w-full h-64 bg-stone-200 rounded flex items-center justify-center text-stone-500 mb-4 template-img-box">[Click sau editați imaginea / Așezați vizualul aici]</div><h3 class="text-xl font-bold text-stone-900 mb-2">Titlul însoțit de imagine superioară</h3><p class="text-stone-600 text-sm leading-relaxed">Textul explicativ care însoțește vizualul principal al materialului editorial publicat în revistă.</p></div>'
+              html: '<div class="my-6 font-serif group/col relative"><div class="w-full h-64 bg-stone-200 rounded flex items-center justify-center text-stone-500 mb-4 template-img-box">[Click sau editați imaginea / Așezați vizualul aici]</div><h3 class="text-xl font-bold text-stone-900 mb-2">Titlul însoțit de imagine superioară</h3><p class="text-stone-600 text-sm leading-relaxed">Textul explicativ care însoțește vizualul principal al materialului editorial publicat în revistă.</p></div>'
             },
             {
               name: 'Imagine Laterală (Stânga Text)',
               category: 'Șabloane',
-              html: '<div class="grid md:grid-cols-2 gap-6 items-center my-6 font-serif"><div class="w-full h-52 bg-stone-200 rounded flex items-center justify-center text-stone-500 template-side-img-box">[Imagine Laterală]</div><div><h3 class="text-xl font-bold text-stone-900 mb-2">Compoziție cu imagine în stânga</h3><p class="text-stone-600 text-sm leading-relaxed">Textul se așază în mod armoniu în partea dreaptă a imaginii, oferind o dinamică de revistă sofisticată.</p></div></div>'
+              html: '<div class="grid md:grid-cols-2 gap-6 items-center my-6 font-serif group/col relative"><div class="w-full h-52 bg-stone-200 rounded flex items-center justify-center text-stone-500 template-side-img-box">[Imagine Laterală]</div><div><h3 class="text-xl font-bold text-stone-900 mb-2">Compoziție cu imagine în stânga</h3><p class="text-stone-600 text-sm leading-relaxed">Textul se așază în mod armoniu în partea dreaptă a imaginii, oferind o dinamică de revistă sofisticată.</p></div></div>'
             },
             {
               name: 'Imagine în Fundal cu Text Suprapus',
               category: 'Șabloane',
-              html: '<div class="my-6 relative p-10 bg-stone-800 text-white rounded overflow-hidden min-h-[250px] flex items-center justify-center text-center"><div class="absolute inset-0 bg-stone-950/60 z-0"></div><div class="relative z-10 max-w-lg font-serif"><span class="text-xs font-sans uppercase tracking-widest text-amber-400 block mb-2">Dosar Vizual</span><h3 class="text-2xl font-bold mb-2 text-white">Text suprapus peste imaginea de fundal</h3><p class="text-xs font-sans text-stone-300">Efect spectaculos pentru deschideri de capitol sau galerii de artă.</p></div></div>'
+              html: '<div class="my-6 relative p-10 bg-stone-800 text-white rounded overflow-hidden min-h-[250px] flex items-center justify-center text-center group/col"><div class="absolute inset-0 bg-stone-950/60 z-0"></div><div class="relative z-10 max-w-lg font-serif"><span class="text-xs font-sans uppercase tracking-widest text-amber-400 block mb-2">Dosar Vizual</span><h3 class="text-2xl font-bold mb-2 text-white">Text suprapus peste imaginea de fundal</h3><p class="text-xs font-sans text-stone-300">Efect spectaculos pentru deschideri de capitol sau galerii de artă.</p></div></div>'
             },
             {
               name: 'Citat Major cu Portret / Icon',
               category: 'Șabloane',
-              html: '<div class="my-6 p-6 bg-amber-50/50 border-l-4 border-amber-700 grid md:grid-cols-4 gap-4 items-center font-serif"><div class="md:col-span-1 flex justify-center"><div class="w-20 h-20 rounded-full bg-stone-300 flex items-center justify-center text-stone-500 text-xs template-portrait-box">[Foto]</div></div><div class="md:col-span-3"><p class="italic text-base text-stone-900 mb-2">„Jurnalismul de calitate nu caută ecouri imediate, ci ecouri de durată în conștiința cititorului.”</p><span class="text-xs font-sans uppercase tracking-wider text-amber-900 font-bold">— Director Editorial</span></div></div>'
+              html: '<div class="my-6 p-6 bg-amber-50/50 border-l-4 border-amber-700 grid md:grid-cols-4 gap-4 items-center font-serif group/col relative"><div class="md:col-span-1 flex justify-center"><div class="w-20 h-20 rounded-full bg-stone-300 flex items-center justify-center text-stone-500 text-xs template-portrait-box">[Foto]</div></div><div class="md:col-span-3"><p class="italic text-base text-stone-900 mb-2">„Jurnalismul de calitate nu caută ecouri imediate, ci ecouri de durată în conștiința cititorului.”</p><span class="text-xs font-sans uppercase tracking-wider text-amber-900 font-bold">— Director Editorial</span></div></div>'
+            },
+            
+            {
+           name: 'Straturi istorice',
+              category: 'Șabloane',
+              html: `
+                <div class="il-history-layers my-6 font-serif" data-il-history="true">
+                  <div class="il-history-rows flex flex-col">
+                    <div class="il-history-row flex items-stretch gap-4" data-step="1">
+                      <div class="il-history-col-circles w-16 shrink-0 flex flex-col items-center select-none" contenteditable="false">
+                        <div class="flex items-center justify-end gap-1.5 w-full">
+                          <span class="il-history-spacer w-5 shrink-0"></span>
+                          <div class="il-history-circle w-10 h-10 rounded-full border-2 border-[#1e3a8a] bg-white text-[#1e3a8a] font-sans font-bold text-sm flex items-center justify-center shrink-0">1</div>
+                        </div>
+                        <div class="il-history-connector flex-1 flex-col items-center min-h-[40px] pl-[26px]" style="display: none;">
+                          <div class="w-[1.5px] flex-1 bg-[#1e3a8a]"></div>
+                          <div class="text-[#1e3a8a] text-xs leading-none -mt-0.5">▼</div>
+                        </div>
+                      </div>
+                      <div class="il-history-col-text flex-1 pt-1 pb-6 flex flex-col gap-1.5 text-stone-800">
+                        <div class="il-history-title text-lg font-bold text-stone-900 outline-none" contenteditable="true">Titlul primului strat istoric</div>
+                        <div class="il-history-period text-xs font-sans uppercase tracking-wider text-[#1e3a8a] font-semibold outline-none" contenteditable="true">Perioada / Anul</div>
+                        <div class="il-history-location text-xs font-sans text-stone-600 outline-none" contenteditable="true">Coordonate / Localizare</div>
+                        <div class="il-history-body text-base leading-relaxed text-stone-800 pt-1 outline-none" contenteditable="true">Aici introduc text, primul strat al istoriei locului</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              name: 'Carduri Articole (Pop-up Fullscreen)',
+              category: 'Șabloane',
+              html: `
+    <div class="il-cards-block my-6 font-serif" data-il-cards="true">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <article class="il-article-card bg-white border border-stone-300 rounded-md p-5 shadow-xs hover:border-amber-600 transition cursor-pointer flex flex-col justify-between" data-card-index="0">
+          <div>
+            <span class="il-card-tag text-[10px] font-sans uppercase tracking-widest text-amber-800 font-bold block mb-1" contenteditable="true">Rubrică / Geografie</span>
+            <h3 class="il-card-title text-xl font-bold text-stone-900 mb-2" contenteditable="true">Titlul primului articol</h3>
+            <p class="il-card-summary text-sm text-stone-600 leading-relaxed mb-3" contenteditable="true">Rezumat scurt vizibil pe card înainte de deschidere...</p>
+          </div>
+          <div class="text-[11px] font-sans uppercase tracking-wider text-amber-900 font-bold pt-2 border-t border-stone-100">
+            Click pe card pentru lectură completă →
+          </div>
+          <div class="il-card-fullbody hidden" contenteditable="true">
+            <p>Aici scrii sau lipești textul complet al articolului care se va deschide în pop-up-ul pe tot ecranul.</p>
+          </div>
+        </article>
+
+        <article class="il-article-card bg-white border border-stone-300 rounded-md p-5 shadow-xs hover:border-amber-600 transition cursor-pointer flex flex-col justify-between" data-card-index="1">
+          <div>
+            <span class="il-card-tag text-[10px] font-sans uppercase tracking-widest text-amber-800 font-bold block mb-1" contenteditable="true">Rubrică / Presă</span>
+            <h3 class="il-card-title text-xl font-bold text-stone-900 mb-2" contenteditable="true">Titlul celui de-al doilea articol</h3>
+            <p class="il-card-summary text-sm text-stone-600 leading-relaxed mb-3" contenteditable="true">Rezumat scurt vizibil pe card înainte de deschidere...</p>
+          </div>
+          <div class="text-[11px] font-sans uppercase tracking-wider text-amber-900 font-bold pt-2 border-t border-stone-100">
+            Click pe card pentru lectură completă →
+          </div>
+          <div class="il-card-fullbody hidden" contenteditable="true">
+            <p>Aici scrii sau lipești textul complet al celui de-al doilea articol.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  `
             }
           ],
+
 
           async init() {
             if (sessionStorage.getItem('imaginea_lumii_auth') === 'true') {
@@ -1147,7 +1217,9 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
               this.currentPage = this.pages[0];
               this.currentPageSlug = this.pages[0].slug;
             }
-
+this.$nextTick(() => {
+              this.initColumnResizers();
+            });
             document.addEventListener('selectionchange', () => {
               const sel = window.getSelection();
               if (sel && sel.rangeCount > 0) {
@@ -1162,7 +1234,7 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
               }
             });
           },
-
+          
           login() {
             if (this.passwordInput === this.correctPassword) {
               this.isAuthenticated = true;
@@ -1183,6 +1255,9 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
             if (found) {
               this.currentPage = found;
             }
+            this.$nextTick(() => {
+              this.initColumnResizers();
+            });
           },
 
           createNewPage() {
@@ -1291,7 +1366,10 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
             if (this.pageTemplates && this.pageTemplates[index]) {
               this.currentPage.elements.push({ html: this.pageTemplates[index].html });
               this.saveCurrentPage();
-            }
+              this.$nextTick(() => {
+                this.initColumnResizers();
+              });     
+             }
             this.closeModal();
           },
 
@@ -2023,6 +2101,10 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
                 }
               }
               localStorage.setItem('imaginea_lumii_pages', currentState);
+              
+              this.$nextTick(() => {
+                this.initColumnResizers();
+              });
 
               if (window.supabaseClient) {
                 const sb = window.supabaseClient;
@@ -2102,8 +2184,7 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
             } catch (e) {
               console.warn("Eroare la salvare:", e);
             }
-          },
-
+           },
           undoLastAction() {
             if (this.pageHistory.length <= 1) {
               alert('Nu mai există nicio acțiune anterioară în memorie pentru undo!');
@@ -2155,7 +2236,790 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
                 }
               };
             }
+          },
+          
+         openArticlePopupFromElement(cardEl) {
+  if (!cardEl) return;
+  const tag = cardEl.querySelector('.il-card-tag')?.innerHTML || '';
+  const title = cardEl.querySelector('.il-card-title')?.innerHTML || 'Articol';
+  const fullbody = cardEl.querySelector('.il-card-fullbody')?.innerHTML || cardEl.querySelector('.il-card-summary')?.innerHTML || '';
+  this.readerTag = tag;
+  this.readerTitle = title;
+  this.readerBodyHtml = fullbody;
+  this.readerModalOpen = true;
+},
+
+closeArticlePopup() {
+  this.readerModalOpen = false;
+},
+
+initColumnResizers() {
+  const proseContainers = document.querySelectorAll('.prose');
+  proseContainers.forEach((prose, elIndex) => {
+    const grids = Array.from(prose.querySelectorAll('.grid'));
+    const standaloneCols = Array.from(prose.querySelectorAll('.group\\/col')).filter(
+      (col) => !col.closest('.grid')
+    );
+
+    const buildModeBar = (col, idx, openImgFn) => {
+      if (!col.dataset.displayMode) col.dataset.displayMode = 'article';
+      col.querySelectorAll(':scope > button').forEach((oldBtn) => {
+        if (oldBtn.textContent?.includes('Poză') || oldBtn.textContent?.includes('Imagine')) {
+          oldBtn.remove();
+        }
+      });
+      const existingBar = col.querySelector('.il-col-mode-bar');
+      if (existingBar) existingBar.remove();
+
+      const modeBar = document.createElement('div');
+      modeBar.className = 'il-col-mode-bar flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-stone-200 text-[10px] font-sans select-none';
+      modeBar.contentEditable = 'false';
+
+      const btnGroup = document.createElement('div');
+      btnGroup.className = 'flex gap-1';
+
+      const artBtn = document.createElement('button');
+      artBtn.type = 'button';
+      artBtn.textContent = 'Articol';
+
+      const cardBtn = document.createElement('button');
+      cardBtn.type = 'button';
+      cardBtn.textContent = 'Card';
+
+      const label = document.createElement('span');
+      label.className = 'uppercase font-bold text-stone-500 text-center flex-1';
+      label.textContent = `Col. ${idx + 1}`;
+
+      const imgBtn = document.createElement('button');
+      imgBtn.type = 'button';
+      imgBtn.className = 'il-col-img-btn bg-stone-900 hover:bg-amber-600 text-white text-[10px] px-2 py-0.5 rounded font-semibold cursor-pointer transition';
+      imgBtn.textContent = '📷 + Poză';
+      imgBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openImgFn();
+      });
+
+      const syncButtons = () => {
+        const isCard = col.dataset.displayMode === 'card';
+        artBtn.className = isCard
+          ? 'px-2 py-0.5 rounded bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer'
+          : 'px-2 py-0.5 rounded bg-stone-900 text-white font-bold cursor-pointer';
+        cardBtn.className = isCard
+          ? 'px-2 py-0.5 rounded bg-red-600 text-white font-bold cursor-pointer'
+          : 'px-2 py-0.5 rounded bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer';
+      };
+
+      const persistMode = (mode) => {
+        col.dataset.displayMode = mode;
+        syncButtons();
+        if (this.currentPage?.elements?.[elIndex]) {
+          const clone = prose.cloneNode(true);
+          clone.querySelectorAll('.il-col-resizer, .il-col-mode-bar').forEach((n) => n.remove());
+          this.currentPage.elements[elIndex].html = clone.innerHTML;
+          this.saveCurrentPage();
+        }
+      };
+
+      artBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        persistMode('article');
+      });
+
+      cardBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        persistMode('card');
+      });
+
+      syncButtons();
+      btnGroup.appendChild(artBtn);
+      btnGroup.appendChild(cardBtn);
+      modeBar.appendChild(btnGroup);
+      modeBar.appendChild(label);
+      modeBar.appendChild(imgBtn);
+      col.prepend(modeBar);
+    };
+
+    standaloneCols.forEach((col, idx) => {
+      buildModeBar(col, idx, () => this.openImageModal(elIndex));
+    });
+
+    grids.forEach((grid) => {
+      grid.querySelectorAll('.il-col-resizer').forEach((h) => h.remove());
+      const cols = Array.from(grid.children).filter(
+        (child) => !child.classList.contains('il-col-resizer')
+      );
+      if (cols.length < 2) return;
+
+      grid.style.display = 'flex';
+      grid.style.flexWrap = 'nowrap';
+      grid.style.gap = '0px';
+      grid.style.alignItems = 'stretch';
+      grid.style.width = '100%';
+
+      const equalPct = Number((100 / cols.length).toFixed(2));
+
+      cols.forEach((col, idx) => {
+        buildModeBar(col, idx, () => this.openBoxImageModal(elIndex, idx));
+
+        if (!col.style.width) {
+          col.style.width = `${equalPct}%`;
+        }
+        col.style.flex = `0 0 ${col.style.width}`;
+        col.style.maxWidth = col.style.width;
+        col.style.minWidth = '0';
+        col.style.boxSizing = 'border-box';
+
+        if (idx < cols.length - 1) {
+          const handle = document.createElement('div');
+          handle.className = 'il-col-resizer select-none flex items-center justify-center cursor-col-resize px-1.5 group/handle shrink-0';
+          handle.contentEditable = 'false';
+          handle.title = 'Trage de bara verticală pentru a regla lățimea coloanei';
+          handle.innerHTML = `<span class="w-1.5 h-12 rounded-full bg-stone-300 group-hover/handle:bg-amber-600 transition"></span>`;
+
+          handle.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const startX = e.clientX;
+            const leftCol = cols[idx];
+            const rightCol = cols[idx + 1];
+            const pairTotalPx =
+              leftCol.getBoundingClientRect().width + rightCol.getBoundingClientRect().width;
+            const pairTotalPct =
+              parseFloat(leftCol.style.width || equalPct) +
+              parseFloat(rightCol.style.width || equalPct);
+            const startLeftPx = leftCol.getBoundingClientRect().width;
+            const minPx = 80;
+
+            document.body.style.cursor = 'col-resize';
+
+            const onMove = (moveEvent) => {
+              const dx = moveEvent.clientX - startX;
+              let newLeftPx = startLeftPx + dx;
+              newLeftPx = Math.max(minPx, Math.min(pairTotalPx - minPx, newLeftPx));
+
+              const leftRatio = newLeftPx / pairTotalPx;
+              const leftPct = Number((pairTotalPct * leftRatio).toFixed(2));
+              const rightPct = Number((pairTotalPct - leftPct).toFixed(2));
+
+              leftCol.style.width = `${leftPct}%`;
+              leftCol.style.flex = `0 0 ${leftPct}%`;
+              leftCol.style.maxWidth = `${leftPct}%`;
+
+              rightCol.style.width = `${rightPct}%`;
+              rightCol.style.flex = `0 0 ${rightPct}%`;
+              rightCol.style.maxWidth = `${rightPct}%`;
+            };
+
+            const onUp = () => {
+              document.body.style.cursor = '';
+              window.removeEventListener('mousemove', onMove);
+              window.removeEventListener('mouseup', onUp);
+              if (this.currentPage?.elements?.[elIndex]) {
+                const clone = prose.cloneNode(true);
+                clone.querySelectorAll('.il-col-resizer, .il-col-mode-bar').forEach((n) => n.remove());
+                this.currentPage.elements[elIndex].html = clone.innerHTML;
+                this.saveCurrentPage();
+              }
+            };
+
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+          });
+
+          col.insertAdjacentElement('afterend', handle);
+        }
+      });
+    });
+
+    prose.querySelectorAll('.il-article-card').forEach((card) => {
+      if (card.dataset.popupBound === 'true') return;
+      card.dataset.popupBound = 'true';
+      card.addEventListener('click', (e) => {
+        if (e.altKey || e.target.closest('.il-card-open-trigger')) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.openArticlePopupFromElement(card);
+        }
+      });
+    });
+  const HISTORY_BG_THEMES = [
+      { id: 'none', label: 'Fără fundal', swatch: '#ffffff', bg: '', pad: '', radius: '', isClear: true },
+      { id: 'parchment', label: 'Pergament cald', swatch: '#f5efe2', bg: '#f5efe2', pad: '10px 14px', radius: '8px' },
+      { id: 'sand', label: 'Nisip antic', swatch: '#efe4cf', bg: '#efe4cf', pad: '10px 14px', radius: '8px' },
+      { id: 'ochre', label: 'Ocru pal', swatch: '#f3dec0', bg: '#f3dec0', pad: '10px 14px', radius: '8px' },
+      { id: 'sky', label: 'Arhivă albastră', swatch: '#eef3fa', bg: '#eef3fa', pad: '10px 14px', radius: '8px' },
+      { id: 'azure', label: 'Azuriu deschis', swatch: '#dce8f8', bg: '#dce8f8', pad: '10px 14px', radius: '8px' },
+      { id: 'sage', label: 'Verde salvie', swatch: '#eef4ef', bg: '#eef4ef', pad: '10px 14px', radius: '8px' },
+      { id: 'mint', label: 'Verde mușchi pal', swatch: '#dfece2', bg: '#dfece2', pad: '10px 14px', radius: '8px' },
+      { id: 'terracotta', label: 'Teracotă pal', swatch: '#f7ece6', bg: '#f7ece6', pad: '10px 14px', radius: '8px' },
+      { id: 'rose', label: 'Cărămiziu deschis', swatch: '#f3dcd4', bg: '#f3dcd4', pad: '10px 14px', radius: '8px' },
+      { id: 'lavender', label: 'Liliac discret', swatch: '#f1eff8', bg: '#f1eff8', pad: '10px 14px', radius: '8px' },
+      { id: 'stone', label: 'Piatră gri', swatch: '#eceae6', bg: '#eceae6', pad: '10px 14px', radius: '8px' },
+    ];
+
+    const sanitizeHistoryMapUrl = (rawUrl) => {
+      const trimmed = (rawUrl || '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(trimmed)) return `https://${trimmed}`;
+      return '';
+    };
+
+    const applyHistoryColBg = (colText, themeId) => {
+      if (!colText) return;
+      const theme = HISTORY_BG_THEMES.find((t) => t.id === themeId) || HISTORY_BG_THEMES[0];
+      colText.dataset.bg = theme.id;
+      if (theme.bg) {
+        colText.style.backgroundColor = theme.bg;
+        colText.style.padding = theme.pad;
+        colText.style.borderRadius = theme.radius;
+      } else {
+        colText.style.backgroundColor = '';
+        colText.style.padding = '4px 0 24px 0';
+        colText.style.borderRadius = '';
+      }
+      colText.style.minWidth = '0';
+      colText.style.overflowWrap = 'break-word';
+    };
+
+    const saveHistoryProseState = (proseEl, elIdx) => {
+      const currentEl = this.currentPage?.elements?.[elIdx];
+      if (!currentEl) return;
+      const clone = proseEl.cloneNode(true);
+      clone
+        .querySelectorAll(
+          '.il-col-resizer, .il-col-mode-bar, .il-history-toolbar, .il-history-del-btn, .il-history-move-btn, .il-history-bg-btn, .il-history-bg-popover, .il-history-map-toggle-btn'
+        )
+        .forEach((n) => n.remove());
+
+      clone.querySelectorAll('.il-history-row').forEach((row) => {
+        const mapRow = row.querySelector('.il-history-map-row');
+        if (!mapRow) return;
+        const enabled = mapRow.dataset.mapEnabled === 'true';
+        const urlInput = mapRow.querySelector('.il-history-map-url-input');
+        const safeUrl = sanitizeHistoryMapUrl(urlInput ? urlInput.value : mapRow.dataset.mapUrl || '');
+        mapRow.dataset.mapUrl = safeUrl;
+
+        const editorBox = mapRow.querySelector('.il-history-map-editor');
+        if (editorBox) editorBox.remove();
+
+        const previewLink = mapRow.querySelector('.il-history-map-link');
+        if (!enabled || !safeUrl) {
+          mapRow.remove();
+        } else if (previewLink) {
+          previewLink.href = safeUrl;
+          previewLink.style.display = 'inline-flex';
+        }
+      });
+
+      currentEl.html = clone.innerHTML;
+      if (typeof this.saveCurrentPage === 'function') {
+        this.saveCurrentPage();
+      }
+    };
+
+    const closeAllHistoryBgPopovers = (root = document) => {
+      root.querySelectorAll('.il-history-bg-popover').forEach((pop) => pop.remove());
+    };
+
+    const openHistoryBgPopover = (bgBtn, colText) => {
+      const ctrlCol = bgBtn.closest('.il-history-ctrl-col');
+      if (!ctrlCol) return;
+
+      const existing = ctrlCol.querySelector('.il-history-bg-popover');
+      if (existing) {
+        existing.remove();
+        return;
+      }
+
+      closeAllHistoryBgPopovers(document);
+
+      ctrlCol.style.position = 'relative';
+      const pop = document.createElement('div');
+      pop.className =
+        'il-history-bg-popover absolute left-10 top-6 z-30 bg-white border border-stone-300 shadow-lg rounded-lg p-2 grid grid-cols-4 gap-1.5 select-none w-36';
+      pop.contentEditable = 'false';
+
+      const activeBg = colText?.dataset.bg || 'none';
+
+      HISTORY_BG_THEMES.forEach((theme) => {
+        const swatchBtn = document.createElement('button');
+        swatchBtn.type = 'button';
+        swatchBtn.dataset.bgTheme = theme.id;
+        swatchBtn.title = theme.label;
+        const isSelected = activeBg === theme.id;
+        swatchBtn.className = `il-history-bg-swatch w-6 h-6 rounded-full border flex items-center justify-center text-[10px] font-bold cursor-pointer transition ${
+          isSelected ? 'border-[#1e3a8a] ring-2 ring-[#1e3a8a]/40 scale-105' : 'border-stone-400 hover:scale-105'
+        }`;
+        swatchBtn.style.backgroundColor = theme.swatch;
+        swatchBtn.textContent = theme.isClear ? '✕' : '';
+        swatchBtn.style.color = theme.isClear ? '#44403c' : '';
+        pop.appendChild(swatchBtn);
+      });
+
+      ctrlCol.appendChild(pop);
+    };
+
+    const ensureHistoryMapRow = (colText, makeEl) => {
+      if (!colText) return null;
+      let mapRow = colText.querySelector('.il-history-map-row');
+      if (!mapRow) {
+        mapRow = makeEl('div');
+        mapRow.className = 'il-history-map-row pt-2 mt-1 border-t border-stone-200/80 flex flex-col gap-1.5';
+        mapRow.dataset.mapEnabled = 'false';
+        mapRow.dataset.mapUrl = '';
+        colText.appendChild(mapRow);
+      }
+
+      const isEnabled = mapRow.dataset.mapEnabled === 'true';
+      const currentUrl = mapRow.dataset.mapUrl || '';
+      const safeHref = sanitizeHistoryMapUrl(currentUrl) || '#';
+
+      if (!isEnabled) {
+        mapRow.style.display = 'none';
+      } else {
+        mapRow.style.display = 'flex';
+      }
+
+      let editorBox = mapRow.querySelector('.il-history-map-editor');
+      if (!editorBox) {
+        editorBox = makeEl('div');
+        editorBox.className = 'il-history-map-editor flex flex-wrap items-center gap-2 text-xs font-sans select-none';
+        editorBox.setAttribute('contenteditable', 'false');
+
+        const urlInput = makeEl('input');
+        urlInput.type = 'url';
+        urlInput.placeholder = 'Link hartă (ex. https://maps.google.com/?q=...)';
+        urlInput.value = currentUrl;
+        urlInput.className =
+          'il-history-map-url-input flex-1 min-w-[200px] px-2.5 py-1 rounded border border-stone-300 bg-white text-stone-800 text-xs focus:outline-none focus:border-[#1e3a8a]';
+
+        const removeMapBtn = makeEl('button');
+        removeMapBtn.type = 'button';
+        removeMapBtn.className =
+          'il-history-map-remove-btn px-2 py-1 rounded bg-stone-200 hover:bg-red-100 text-stone-700 hover:text-red-700 text-[11px] font-medium cursor-pointer transition';
+        removeMapBtn.textContent = 'Dezactivează';
+
+        editorBox.appendChild(urlInput);
+        editorBox.appendChild(removeMapBtn);
+        mapRow.prepend(editorBox);
+      } else {
+        const urlInput = editorBox.querySelector('.il-history-map-url-input');
+        if (urlInput && document.activeElement !== urlInput) {
+          urlInput.value = currentUrl;
+        }
+      }
+
+      let linkEl = mapRow.querySelector('.il-history-map-link');
+      if (!linkEl) {
+        linkEl = makeEl('a');
+        linkEl.target = '_blank';
+        linkEl.rel = 'noopener noreferrer';
+        linkEl.className =
+          'il-history-map-link inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-[#1e3a8a] hover:underline w-fit';
+        linkEl.textContent = '🗺️ Vezi pe hartă ↗';
+        mapRow.appendChild(linkEl);
+      }
+      linkEl.href = safeHref;
+      linkEl.style.display = sanitizeHistoryMapUrl(currentUrl) ? 'inline-flex' : 'none';
+
+      return mapRow;
+    };
+
+    const renderHistoryRowHtml = (num, data = {}) => {
+      const titleHtml = data.title ?? `Titlul stratului ${num}`;
+      const periodHtml = data.period ?? 'Perioada / Anul';
+      const locationHtml = data.location ?? 'Coordonate / Localizare';
+      const bodyHtml = data.body ?? `Aici introduc text, stratul ${num} al istoriei locului`;
+
+      return `
+        <div class="il-history-row flex items-stretch gap-3" data-step="${num}" style="display: flex; align-items: stretch; gap: 12px;">
+          <div class="il-history-ctrl-col w-9 shrink-0 flex flex-col items-center pt-1.5 gap-1 select-none" contenteditable="false" style="flex: 0 0 36px; width: 36px; display: flex; flex-direction: column; align-items: center;">
+            <button type="button" class="il-history-move-btn il-history-up-btn w-4 h-4 rounded bg-stone-200 hover:bg-[#1e3a8a] text-stone-700 hover:text-white text-[9px] leading-none flex items-center justify-center cursor-pointer transition" data-dir="up" title="Mută stratul mai sus">▲</button>
+            <button type="button" class="il-history-move-btn il-history-down-btn w-4 h-4 rounded bg-stone-200 hover:bg-[#1e3a8a] text-stone-700 hover:text-white text-[9px] leading-none flex items-center justify-center cursor-pointer transition" data-dir="down" title="Mută stratul mai jos">▼</button>
+            <button type="button" class="il-history-bg-btn w-8 h-8 rounded bg-stone-200 hover:bg-[#1e3a8a] text-stone-700 hover:text-white text-base leading-none flex items-center justify-center cursor-pointer transition" title="Paletă culori fundal">🎨</button>
+            <button type="button" class="il-history-map-toggle-btn w-7 h-7 rounded bg-stone-200 hover:bg-[#1e3a8a] text-stone-700 hover:text-white text-xs leading-none flex items-center justify-center cursor-pointer transition" title="Activează/dezactivează link hartă (rândul 5)">🗺️</button>
+            ${
+              num > 1
+                ? `<button type="button" class="il-history-del-btn w-5 h-5 mt-0.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-[10px] font-sans font-bold flex items-center justify-center cursor-pointer transition" title="Șterge stratul">✕</button>`
+                : `<span class="il-history-spacer w-5 h-5 mt-0.5 block"></span>`
+            }
+          </div>
+          <div class="il-history-timeline-col w-12 shrink-0 flex flex-col items-center select-none" contenteditable="false" style="flex: 0 0 48px; width: 48px; display: flex; flex-direction: column; align-items: center;">
+            <div class="il-history-circle w-10 h-10 rounded-full border-2 border-[#1e3a8a] bg-white text-[#1e3a8a] font-sans font-bold text-sm flex items-center justify-center shrink-0" style="width: 40px; height: 40px; flex: 0 0 40px; margin: 0 auto;">${num}</div>
+            <div class="il-history-connector flex-1 w-full flex-col items-center min-h-[40px]" style="display: none; flex: 1 1 auto; width: 100%; flex-direction: column; align-items: center;">
+              <div class="w-[1.5px] flex-1 bg-[#1e3a8a]" style="width: 1.5px; flex: 1 1 auto; background-color: #1e3a8a;"></div>
+              <div class="text-[#1e3a8a] text-xs leading-none -mt-0.5" style="line-height: 1; margin-top: -2px;">▼</div>
+            </div>
+          </div>
+          <div class="il-history-col-text flex-1 min-w-0 pt-1 pb-6 flex flex-col gap-1.5 text-stone-800 break-words" data-bg="none" style="flex: 1 1 0%; min-width: 0; overflow-wrap: break-word;">
+            <div class="il-history-title text-lg font-bold text-stone-900 outline-none" contenteditable="true">${titleHtml}</div>
+            <div class="il-history-period text-xs font-sans uppercase tracking-wider text-[#1e3a8a] font-semibold outline-none" contenteditable="true">${periodHtml}</div>
+            <div class="il-history-location text-xs font-sans text-stone-600 outline-none" contenteditable="true">${locationHtml}</div>
+            <div class="il-history-body text-base leading-relaxed text-stone-800 pt-1 outline-none" contenteditable="true">${bodyHtml}</div>
+            <div class="il-history-map-row pt-2 mt-1 border-t border-stone-200/80 flex flex-col gap-1.5" data-map-enabled="false" data-map-url="" style="display: none;"></div>
+          </div>
+        </div>
+      `;
+    };
+
+    const syncHistoryDomAndState = (docOrContainer, isDoc = false) => {
+      const makeEl = (tag) => (isDoc ? docOrContainer.createElement(tag) : document.createElement(tag));
+      const rows = Array.from(docOrContainer.querySelectorAll('.il-history-row'));
+
+      rows.forEach((row, i) => {
+        const stepNum = i + 1;
+        row.dataset.step = String(stepNum);
+        row.className = 'il-history-row flex items-stretch gap-3';
+        row.style.display = 'flex';
+        row.style.alignItems = 'stretch';
+        row.style.gap = '12px';
+
+        let ctrlCol = row.querySelector('.il-history-ctrl-col');
+        let timelineCol = row.querySelector('.il-history-timeline-col');
+        const colText = row.querySelector('.il-history-col-text');
+
+        if (!ctrlCol || !timelineCol) {
+          const legacyCirclesCol = row.querySelector('.il-history-col-circles');
+          const oldCtrl = legacyCirclesCol?.firstElementChild;
+          const oldCircle = row.querySelector('.il-history-circle');
+          const oldConnector = row.querySelector('.il-history-connector');
+
+          if (!ctrlCol) {
+            ctrlCol = makeEl('div');
+            ctrlCol.setAttribute('contenteditable', 'false');
+            if (oldCtrl) {
+              Array.from(oldCtrl.children).forEach((ch) => ctrlCol.appendChild(ch));
+            }
           }
+
+          if (!timelineCol) {
+            timelineCol = makeEl('div');
+            timelineCol.setAttribute('contenteditable', 'false');
+            if (oldCircle) timelineCol.appendChild(oldCircle);
+            if (oldConnector) timelineCol.appendChild(oldConnector);
+          }
+
+          if (legacyCirclesCol) legacyCirclesCol.remove();
+          if (colText) {
+            row.insertBefore(ctrlCol, colText);
+            row.insertBefore(timelineCol, colText);
+          } else {
+            row.prepend(timelineCol);
+            row.prepend(ctrlCol);
+          }
+        }
+
+        ctrlCol.className = 'il-history-ctrl-col w-9 shrink-0 flex flex-col items-center pt-1.5 gap-1 select-none';
+        ctrlCol.style.flex = '0 0 36px';
+        ctrlCol.style.width = '36px';
+        ctrlCol.style.display = 'flex';
+        ctrlCol.style.flexDirection = 'column';
+        ctrlCol.style.alignItems = 'center';
+
+        timelineCol.className = 'il-history-timeline-col w-12 shrink-0 flex flex-col items-center select-none';
+        timelineCol.style.flex = '0 0 48px';
+        timelineCol.style.width = '48px';
+        timelineCol.style.display = 'flex';
+        timelineCol.style.flexDirection = 'column';
+        timelineCol.style.alignItems = 'center';
+
+        let circle = timelineCol.querySelector('.il-history-circle');
+        if (!circle) {
+          circle = makeEl('div');
+          timelineCol.prepend(circle);
+        }
+        circle.className =
+          'il-history-circle w-10 h-10 rounded-full border-2 border-[#1e3a8a] bg-white text-[#1e3a8a] font-sans font-bold text-sm flex items-center justify-center shrink-0';
+        circle.style.width = '40px';
+        circle.style.height = '40px';
+        circle.style.flex = '0 0 40px';
+        circle.style.margin = '0 auto';
+        circle.textContent = String(stepNum);
+
+        let connector = timelineCol.querySelector('.il-history-connector');
+        if (!connector) {
+          connector = makeEl('div');
+          connector.innerHTML = `<div class="w-[1.5px] flex-1 bg-[#1e3a8a]" style="width: 1.5px; flex: 1 1 auto; background-color: #1e3a8a;"></div><div class="text-[#1e3a8a] text-xs leading-none -mt-0.5" style="line-height: 1; margin-top: -2px;">▼</div>`;
+          timelineCol.appendChild(connector);
+        }
+        connector.className = 'il-history-connector flex-1 w-full flex-col items-center min-h-[40px]';
+        connector.style.flex = '1 1 auto';
+        connector.style.width = '100%';
+        connector.style.flexDirection = 'column';
+        connector.style.alignItems = 'center';
+
+        if (colText) {
+          colText.classList.add('flex-1', 'min-w-0', 'break-words');
+          colText.style.flex = '1 1 0%';
+          colText.style.minWidth = '0';
+          colText.style.overflowWrap = 'break-word';
+          if (colText.dataset.bg && colText.dataset.bg !== 'none') {
+            applyHistoryColBg(colText, colText.dataset.bg);
+          }
+          if (!isDoc) {
+            ensureHistoryMapRow(colText, makeEl);
+          }
+        }
+
+        let upBtn = ctrlCol.querySelector('.il-history-up-btn');
+        if (!upBtn) {
+          upBtn = makeEl('button');
+          upBtn.type = 'button';
+          upBtn.dataset.dir = 'up';
+          upBtn.title = 'Mută stratul mai sus';
+          upBtn.textContent = '▲';
+        }
+        upBtn.className =
+          'il-history-move-btn il-history-up-btn w-4 h-4 rounded bg-stone-200 hover:bg-[#1e3a8a] text-stone-700 hover:text-white text-[9px] leading-none flex items-center justify-center cursor-pointer transition';
+
+        let downBtn = ctrlCol.querySelector('.il-history-down-btn');
+        if (!downBtn) {
+          downBtn = makeEl('button');
+          downBtn.type = 'button';
+          downBtn.dataset.dir = 'down';
+          downBtn.title = 'Mută stratul mai jos';
+          downBtn.textContent = '▼';
+        }
+        downBtn.className =
+          'il-history-move-btn il-history-down-btn w-4 h-4 rounded bg-stone-200 hover:bg-[#1e3a8a] text-stone-700 hover:text-white text-[9px] leading-none flex items-center justify-center cursor-pointer transition';
+
+        let bgBtn = ctrlCol.querySelector('.il-history-bg-btn');
+        if (!bgBtn) {
+          bgBtn = makeEl('button');
+          bgBtn.type = 'button';
+          bgBtn.textContent = '🎨';
+        }
+        bgBtn.className =
+          'il-history-bg-btn w-8 h-8 rounded bg-stone-200 hover:bg-[#1e3a8a] text-stone-700 hover:text-white text-base leading-none flex items-center justify-center cursor-pointer transition';
+        const currentTheme = HISTORY_BG_THEMES.find((t) => t.id === (colText?.dataset.bg || 'none')) || HISTORY_BG_THEMES[0];
+        bgBtn.title = `Paletă culori fundal (${currentTheme.label})`;
+
+        let mapBtn = ctrlCol.querySelector('.il-history-map-toggle-btn');
+        if (!mapBtn) {
+          mapBtn = makeEl('button');
+          mapBtn.type = 'button';
+          mapBtn.textContent = '🗺️';
+        }
+        const mapActive = colText?.querySelector('.il-history-map-row')?.dataset.mapEnabled === 'true';
+        mapBtn.className = `il-history-map-toggle-btn w-7 h-7 rounded text-xs leading-none flex items-center justify-center cursor-pointer transition ${
+          mapActive
+            ? 'bg-[#1e3a8a] text-white ring-2 ring-[#1e3a8a]/30'
+            : 'bg-stone-200 hover:bg-[#1e3a8a] text-stone-700 hover:text-white'
+        }`;
+        mapBtn.title = mapActive ? 'Link hartă activ (rândul 5) — apasă pentru a ascunde/edita' : 'Activează link hartă pe rândul 5';
+
+        ctrlCol.prepend(mapBtn);
+        ctrlCol.prepend(bgBtn);
+        ctrlCol.prepend(downBtn);
+        ctrlCol.prepend(upBtn);
+
+        const existingDel = ctrlCol.querySelector('.il-history-del-btn');
+        const existingSpacer = ctrlCol.querySelector('.il-history-spacer');
+        if (stepNum > 1) {
+          if (existingSpacer) existingSpacer.remove();
+          if (!existingDel) {
+            const delBtn = makeEl('button');
+            delBtn.type = 'button';
+            delBtn.className =
+              'il-history-del-btn w-5 h-5 mt-0.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-[10px] font-sans font-bold flex items-center justify-center cursor-pointer transition';
+            delBtn.title = 'Șterge stratul';
+            delBtn.textContent = '✕';
+            ctrlCol.appendChild(delBtn);
+          }
+        } else {
+          if (existingDel) existingDel.remove();
+          if (!existingSpacer) {
+            const spacer = makeEl('span');
+            spacer.className = 'il-history-spacer w-5 h-5 mt-0.5 block';
+            ctrlCol.appendChild(spacer);
+          }
+        }
+
+        const hasNext = i < rows.length - 1;
+        connector.style.display = hasNext ? 'flex' : 'none';
+      });
+    };
+
+    prose.querySelectorAll('.il-history-layers').forEach((historyBlock) => {
+      const rowsContainer = historyBlock.querySelector('.il-history-rows');
+      if (!rowsContainer) return;
+
+      syncHistoryDomAndState(rowsContainer, false);
+
+      let toolbar = historyBlock.querySelector('.il-history-toolbar');
+      if (!toolbar) {
+        toolbar = document.createElement('div');
+        toolbar.className =
+          'il-history-toolbar flex items-center justify-between mb-3 pb-2 border-b border-stone-200 text-xs font-sans select-none';
+        toolbar.contentEditable = 'false';
+        toolbar.innerHTML = `<button type="button" class="il-history-add-btn bg-[#1e3a8a] hover:bg-blue-900 text-white px-3 py-1 rounded text-[11px] font-bold cursor-pointer transition">+ Adaugă strat</button>`;
+        historyBlock.prepend(toolbar);
+      }
+    });
+
+    if (prose.dataset.historyClickBound !== 'true') {
+      prose.dataset.historyClickBound = 'true';
+
+      prose.addEventListener('input', (e) => {
+        const urlInput = e.target.closest('.il-history-map-url-input');
+        if (!urlInput) return;
+        const mapRow = urlInput.closest('.il-history-map-row');
+        if (!mapRow) return;
+
+        mapRow.dataset.mapUrl = urlInput.value.trim();
+        const safeHref = sanitizeHistoryMapUrl(urlInput.value);
+        const linkEl = mapRow.querySelector('.il-history-map-link');
+        if (linkEl) {
+          linkEl.href = safeHref || '#';
+          linkEl.style.display = safeHref ? 'inline-flex' : 'none';
+        }
+        saveHistoryProseState(prose, elIndex);
+      });
+
+      prose.addEventListener('mousedown', (e) => {
+        const urlInput = e.target.closest('.il-history-map-url-input');
+        if (urlInput) {
+          e.stopPropagation();
+          return;
+        }
+
+        const addBtn = e.target.closest('.il-history-add-btn');
+        const delBtn = e.target.closest('.il-history-del-btn');
+        const moveBtn = e.target.closest('.il-history-move-btn');
+        const bgBtn = e.target.closest('.il-history-bg-btn');
+        const swatchBtn = e.target.closest('.il-history-bg-swatch');
+        const mapToggleBtn = e.target.closest('.il-history-map-toggle-btn');
+        const mapRemoveBtn = e.target.closest('.il-history-map-remove-btn');
+
+        if (!addBtn && !delBtn && !moveBtn && !bgBtn && !swatchBtn && !mapToggleBtn && !mapRemoveBtn) {
+          closeAllHistoryBgPopovers(prose);
+          return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const liveRowsContainer = e.target.closest('.il-history-layers')?.querySelector('.il-history-rows');
+        const clickedRow = e.target.closest('.il-history-row');
+
+        if (addBtn && liveRowsContainer) {
+          closeAllHistoryBgPopovers(prose);
+          const nextNum = liveRowsContainer.querySelectorAll('.il-history-row').length + 1;
+          const temp = document.createElement('div');
+          temp.innerHTML = renderHistoryRowHtml(nextNum).trim();
+          if (temp.firstElementChild) {
+            liveRowsContainer.appendChild(temp.firstElementChild);
+            syncHistoryDomAndState(liveRowsContainer, false);
+          }
+        } else if (delBtn && liveRowsContainer && clickedRow) {
+          closeAllHistoryBgPopovers(prose);
+          const allRows = Array.from(liveRowsContainer.querySelectorAll('.il-history-row'));
+          const idx = allRows.indexOf(clickedRow);
+          if (idx > 0) {
+            clickedRow.remove();
+            syncHistoryDomAndState(liveRowsContainer, false);
+          }
+        } else if (moveBtn && liveRowsContainer && clickedRow) {
+          closeAllHistoryBgPopovers(prose);
+          const allRows = Array.from(liveRowsContainer.querySelectorAll('.il-history-row'));
+          const idx = allRows.indexOf(clickedRow);
+          const dir = moveBtn.dataset.dir;
+
+          if (idx !== -1) {
+            if (dir === 'up' && idx > 0) {
+              liveRowsContainer.insertBefore(allRows[idx], allRows[idx - 1]);
+              syncHistoryDomAndState(liveRowsContainer, false);
+            } else if (dir === 'down' && idx < allRows.length - 1) {
+              liveRowsContainer.insertBefore(allRows[idx + 1], allRows[idx]);
+              syncHistoryDomAndState(liveRowsContainer, false);
+            }
+          }
+        } else if (bgBtn && clickedRow) {
+          const colText = clickedRow.querySelector('.il-history-col-text');
+          openHistoryBgPopover(bgBtn, colText);
+          return;
+        } else if (swatchBtn && liveRowsContainer && clickedRow) {
+          const colText = clickedRow.querySelector('.il-history-col-text');
+          const chosenThemeId = swatchBtn.dataset.bgTheme || 'none';
+          if (colText) {
+            applyHistoryColBg(colText, chosenThemeId);
+            syncHistoryDomAndState(liveRowsContainer, false);
+          }
+          closeAllHistoryBgPopovers(prose);
+        } else if (mapToggleBtn && liveRowsContainer && clickedRow) {
+          closeAllHistoryBgPopovers(prose);
+          const colText = clickedRow.querySelector('.il-history-col-text');
+          const mapRow = ensureHistoryMapRow(colText, (tag) => document.createElement(tag));
+          if (mapRow) {
+            const currentlyEnabled = mapRow.dataset.mapEnabled === 'true';
+            mapRow.dataset.mapEnabled = currentlyEnabled ? 'false' : 'true';
+            syncHistoryDomAndState(liveRowsContainer, false);
+          }
+        } else if (mapRemoveBtn && liveRowsContainer && clickedRow) {
+          closeAllHistoryBgPopovers(prose);
+          const colText = clickedRow.querySelector('.il-history-col-text');
+          const mapRow = colText?.querySelector('.il-history-map-row');
+          if (mapRow) {
+            mapRow.dataset.mapEnabled = 'false';
+            mapRow.dataset.mapUrl = '';
+            const urlInput = mapRow.querySelector('.il-history-map-url-input');
+            if (urlInput) urlInput.value = '';
+            syncHistoryDomAndState(liveRowsContainer, false);
+          }
+        }
+
+        saveHistoryProseState(prose, elIndex);
+      });
+    }
+  });
+},
+  resizeSelectedImage(elIndex, imgIndex, widthPercent) {
+            const el = this.currentPage?.elements?.[elIndex];
+            if (!el || !el.html) return;
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(el.html, 'text/html');
+            const imgs = doc.querySelectorAll('img');
+            const targetImg = imgs[imgIndex];
+            if (!targetImg) return;
+
+            const pct = Math.max(15, Math.min(100, Number(widthPercent) || 100));
+            targetImg.style.width = `${pct}%`;
+            targetImg.style.maxWidth = '100%';
+            targetImg.style.height = 'auto';
+
+            el.html = doc.body.innerHTML;
+            this.saveCurrentPage();
+            this.$nextTick(() => {
+              this.initColumnResizers();
+            });
+          },
+
+          insertMultipleImagesToElement(elIndex, urlsList) {
+            const el = this.currentPage?.elements?.[elIndex];
+            if (!el) return;
+
+            const cleanedUrls = (Array.isArray(urlsList) ? urlsList : String(urlsList || '').split(/[\n,]+/))
+              .map(u => u.trim())
+              .filter(u => u.length > 0);
+
+            if (cleanedUrls.length === 0) return;
+
+            const imagesMarkup = cleanedUrls
+              .map(url => `<img src="${url.replace(/"/g, '&quot;')}" alt="" style="width: 100%; max-width: 100%; height: auto; border-radius: 0.375rem; margin: 0.5rem 0;" />`)
+              .join('\n');
+
+            el.html = `${el.html || ''}\n${imagesMarkup}`;
+            this.saveCurrentPage();
+            this.$nextTick(() => {
+              this.initColumnResizers();
+            });
+          }         
+          
         }));
       });
     </script>
@@ -2209,7 +3073,7 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
           />
         </div>
 
-        <div class="mb-4">
+       <div class="mb-4">
           <label class="block text-xs text-stone-400 mb-1">Poziție în Șablon:</label>
           <select x-model="imagePositionInput" class="w-full px-3 py-2 text-xs bg-stone-800 border border-stone-700 rounded text-amber-300 focus:outline-none">
             <option value="center">Centrat pe rând (Standard)</option>
@@ -2229,11 +3093,11 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
         <div class="mb-6">
           <label class="block text-xs text-stone-400 mb-1">Subtitlu / Legendă (Opțional):</label>
-          <input 
-            type="text" 
-            x-model="imageCaptionInput" 
-            placeholder="Ex: Foto: Arhiva personală / Unsplash" 
-            class="w-full px-3 py-2 text-xs bg-stone-800 border border-stone-700 rounded text-stone-100 focus:outline-none focus:border-amber-500" 
+          <input
+            type="text"
+            x-model="imageCaptionInput"
+            placeholder="Ex: Foto: Arhiva personală / Unsplash"
+            class="w-full px-3 py-2 text-xs bg-stone-800 border border-stone-700 rounded text-stone-100 focus:outline-none focus:border-amber-500"
           />
         </div>
 
@@ -2245,10 +3109,800 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
         </template>
 
         <div class="flex justify-end gap-3 pt-2 border-t border-stone-800">
-          <button @click="showImageModal = false" class="px-4 py-2 text-xs bg-stone-800 hover:bg-stone-700 text-stone-300 rounded font-semibold">Anulează</button>
-          <button @click="insertImageToElement()" :disabled="!imageUrlInput" class="px-4 py-2 text-xs bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-white rounded font-bold transition">Adaugă Imaginea</button>
+          <button type="button" @click="showImageModal = false" class="px-4 py-2 text-xs bg-stone-800 hover:bg-stone-700 text-stone-300 rounded font-semibold">Anulează</button>
+          <button type="button" @click="insertImageToElement()" :disabled="!imageUrlInput" class="px-4 py-2 text-xs bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-white rounded font-bold transition">Adaugă Imaginea</button>
         </div>
       </div>
     </div>
+
+    <!-- POP-UP FULLSCREEN ARTICOL (BUILDER) -->
+    <div
+      x-show="readerModalOpen"
+      x-cloak
+      @keydown.escape.window="closeArticlePopup()"
+      class="fixed inset-0 z-[100] bg-stone-950/90 backdrop-blur-xs flex items-center justify-center p-4 md:p-8"
+    >
+      <div class="relative w-full h-full max-w-4xl bg-[#FBF9F5] text-stone-900 rounded-lg shadow-2xl border border-stone-300 overflow-y-auto p-6 md:p-12 font-serif">
+        <button
+          type="button"
+          @click="closeArticlePopup()"
+          aria-label="Închide articolul"
+          class="fixed top-6 right-6 z-[110] w-11 h-11 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center text-lg font-bold shadow-lg transition cursor-pointer"
+        >
+          ✕
+        </button>
+
+        <span x-show="readerTag" x-html="readerTag" class="block text-xs font-sans uppercase tracking-widest text-amber-800 font-bold mb-2"></span>
+        <h2 x-html="readerTitle" class="text-2xl md:text-4xl font-bold text-stone-900 mb-6 pb-4 border-b border-stone-200 pr-12"></h2>
+        <div x-html="readerBodyHtml" class="prose max-w-none text-base md:text-lg leading-relaxed text-stone-800 space-y-4"></div>
+      </div>
+    </div>
   </div>
+  
+  <style>
+  .il-img-selected {
+    outline: 2px solid #10b981;
+    outline-offset: 2px;
+    cursor: grab;
+    touch-action: none;
+  }
+  .il-img-dragging {
+    cursor: grabbing !important;
+    opacity: 0.85;
+    z-index: 40;
+  }
+  #il-img-toolbar {
+    position: fixed;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    background: #1c1917;
+    color: #f5f5f4;
+    border: 1px solid #44403c;
+    border-radius: 8px;
+    font-size: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    user-select: none;
+  }
+  #il-img-toolbar button {
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: #292524;
+    color: #fafaf9;
+    border: 1px solid #57534e;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  #il-img-toolbar button:hover {
+    background: #10b981;
+    color: #0c0a09;
+    border-color: #10b981;
+  }
+  #il-img-resize-handle {
+    position: fixed;
+    z-index: 9999;
+    display: none;
+    width: 16px;
+    height: 16px;
+    background: #10b981;
+    border: 2px solid #0c0a09;
+    border-radius: 3px;
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+</style>
+
+<div id="il-img-toolbar" contenteditable="false">
+  <button type="button" data-act="left">Stânga</button>
+  <button type="button" data-act="center">Centru</button>
+  <button type="button" data-act="right">Dreapta</button>
+  <button type="button" data-act="rot-l">↺ -90°</button>
+  <button type="button" data-act="rot-r">↻ +90°</button>
+  <button type="button" data-act="reset">Reset</button>
+</div>
+<div id="il-img-resize-handle" contenteditable="false" title="Trage pentru redimensionare"></div>
+
+<script>
+(function () {
+  let activeImg = null;
+  let mode = null; // 'drag' | 'resize'
+  let startX = 0;
+  let startWidth = 0;
+  let rotDeg = 0;
+  let dropPlan = null;
+  let rafId = null;
+  let lastPointer = { x: 0, y: 0 };
+  let saveDebounceTimer = null;
+  let toolbarExpanded = false;
+
+  const toolbar = document.getElementById('il-img-toolbar');
+  const handle = document.getElementById('il-img-resize-handle');
+
+  // Buton rotund roșu cu "B" mare în stânga-sus a imaginii
+  const badgeBtn = document.createElement('button');
+  badgeBtn.id = 'il-img-badge-btn';
+  badgeBtn.type = 'button';
+  badgeBtn.textContent = 'B';
+  badgeBtn.title = 'Deschide bara de opțiuni imagine';
+  badgeBtn.setAttribute('aria-label', 'Deschide bara de opțiuni imagine');
+  badgeBtn.contentEditable = 'false';
+  badgeBtn.style.cssText = [
+    'position:fixed',
+    'display:none',
+    'align-items:center',
+    'justify-content:center',
+    'width:34px',
+    'height:34px',
+    'border-radius:9999px',
+    'background:#dc2626',
+    'color:#ffffff',
+    'border:2px solid #ffffff',
+    'font-size:18px',
+    'font-weight:900',
+    'line-height:1',
+    'z-index:9999',
+    'cursor:pointer',
+    'user-select:none',
+    'padding:0',
+    'box-shadow:0 8px 20px rgba(0,0,0,0.32)'
+  ].join(';');
+  document.body.appendChild(badgeBtn);
+
+  // Buton "✕" în dreapta-sus a barei flotante
+  let closeBtn = null;
+
+  function styleToolbarButton(btn) {
+    btn.type = 'button';
+    btn.style.cursor = 'pointer';
+    btn.style.userSelect = 'none';
+    btn.style.display = 'inline-flex';
+    btn.style.alignItems = 'center';
+    btn.style.justifyContent = 'center';
+    btn.style.padding = '4px 8px';
+    btn.style.fontSize = '12px';
+    btn.style.lineHeight = '1.2';
+    btn.style.borderRadius = '6px';
+    btn.style.border = '1px solid rgba(255,255,255,0.22)';
+    btn.style.background = 'rgba(24,24,27,0.92)';
+    btn.style.color = '#f4f4f5';
+    btn.style.whiteSpace = 'nowrap';
+  }
+
+  if (toolbar) {
+    toolbar.style.position = 'fixed';
+    toolbar.style.zIndex = '9999';
+    toolbar.querySelectorAll('button').forEach(styleToolbarButton);
+
+    const addBtn = (act, label, title, afterAct) => {
+      if (toolbar.querySelector(`[data-act="${act}"]`)) return;
+      const b = document.createElement('button');
+      b.dataset.act = act;
+      b.textContent = label;
+      if (title) b.title = title;
+      styleToolbarButton(b);
+      const ref = afterAct ? toolbar.querySelector(`[data-act="${afterAct}"]`) : null;
+      if (ref && ref.nextSibling) {
+        toolbar.insertBefore(b, ref.nextSibling);
+      } else {
+        toolbar.appendChild(b);
+      }
+    };
+    addBtn('inline', 'Pe linie', 'Așază imaginile una lângă alta pe același rând', 'right');
+    addBtn('inset-minus', 'Decalaj -', 'Apropie de margine / mută fin stânga');
+    addBtn('inset-plus', 'Decalaj +', 'Îndepărtează de margine / mută fin dreapta');
+    addBtn('delete', 'Șterge', 'Șterge imaginea selectată');
+
+    closeBtn = toolbar.querySelector('#il-img-close-btn');
+    if (!closeBtn) {
+      closeBtn = document.createElement('button');
+      closeBtn.id = 'il-img-close-btn';
+      closeBtn.type = 'button';
+      closeBtn.textContent = '✕';
+      closeBtn.title = 'Restrânge bara în butonul B';
+      closeBtn.setAttribute('aria-label', 'Restrânge bara în butonul B');
+      closeBtn.style.cssText = [
+        'position:absolute',
+        'top:-9px',
+        'right:-9px',
+        'width:22px',
+        'height:22px',
+        'border-radius:9999px',
+        'background:#dc2626',
+        'color:#ffffff',
+        'border:2px solid #ffffff',
+        'font-size:12px',
+        'font-weight:900',
+        'line-height:1',
+        'display:inline-flex',
+        'align-items:center',
+        'justify-content:center',
+        'padding:0',
+        'cursor:pointer',
+        'user-select:none',
+        'box-shadow:0 4px 10px rgba(0,0,0,0.28)'
+      ].join(';');
+      toolbar.appendChild(closeBtn);
+    }
+  }
+
+  function refreshToolbarActiveStates() {
+    if (!toolbar || !activeImg) return;
+    const isInline = activeImg.dataset.ilLayout === 'inline';
+    const align = activeImg.dataset.ilAlign || 'center';
+    toolbar.querySelectorAll('button[data-act]').forEach((btn) => {
+      const act = btn.dataset.act;
+      const active =
+        (act === 'inline' && isInline) ||
+        (!isInline && act === align);
+      btn.style.background = active ? '#059669' : 'rgba(24,24,27,0.92)';
+      btn.style.borderColor = active ? '#34d399' : 'rgba(255,255,255,0.22)';
+      btn.style.color = '#ffffff';
+    });
+  }
+
+  const indicator = document.createElement('div');
+  indicator.id = 'il-img-drop-indicator';
+  indicator.contentEditable = 'false';
+  indicator.style.cssText =
+    'position:fixed;display:none;height:3px;background:#10b981;border-radius:999px;z-index:9998;pointer-events:none;box-shadow:0 0 0 2px rgba(16,185,129,0.25);';
+  document.body.appendChild(indicator);
+
+  const ghost = document.createElement('img');
+  ghost.id = 'il-img-drag-ghost';
+  ghost.contentEditable = 'false';
+  ghost.style.cssText =
+    'position:fixed;display:none;pointer-events:none;z-index:9997;opacity:0.7;border:2px solid #10b981;border-radius:6px;object-fit:contain;box-shadow:0 12px 28px rgba(0,0,0,0.28);';
+  document.body.appendChild(ghost);
+
+  function getHost(img) {
+    return img.closest('.group\\/col') || img.closest('.prose') || img.parentElement;
+  }
+
+  function getRot(img) {
+    const m = (img.style.transform || '').match(/rotate\(([-\d.]+)deg\)/);
+    return m ? parseFloat(m[1]) : 0;
+  }
+
+  function setRot(img, deg) {
+    rotDeg = ((deg % 360) + 360) % 360;
+    const base = (img.style.transform || '').replace(/rotate\([-\d.]+\s*deg\)/g, '').trim();
+    img.style.transform = (base ? base + ' ' : '') + `rotate(${rotDeg}deg)`;
+  }
+
+  function getInsetPx(img) {
+    const v = parseFloat(img.dataset.ilInset || '0');
+    return Number.isFinite(v) ? v : 0;
+  }
+
+  function normalizeRowForInline(img) {
+    const parent = img.parentElement;
+    if (!parent) return;
+    if (parent.classList && parent.classList.contains('prose')) {
+      parent.style.clear = 'none';
+    }
+    const prev = img.previousElementSibling;
+    const next = img.nextElementSibling;
+    if (prev && prev.tagName === 'BR') prev.remove();
+    if (next && next.tagName === 'BR') next.remove();
+  }
+
+  function applyInlineLayout(img, insetPx) {
+    const safeInset = Math.max(0, Math.min(180, Math.round(Number.isFinite(insetPx) ? insetPx : 0)));
+    img.dataset.ilLayout = 'inline';
+    img.dataset.ilAlign = 'inline';
+    img.dataset.ilInset = String(safeInset);
+
+    img.style.position = 'static';
+    img.style.left = '';
+    img.style.top = '';
+    img.style.zIndex = '';
+    img.style.maxWidth = '100%';
+    img.style.shapeOutside = '';
+    img.style.shapeMargin = '';
+    img.style.float = 'none';
+    img.style.clear = 'none';
+    img.style.display = 'inline-block';
+    img.style.verticalAlign = 'top';
+    img.style.marginTop = '4px';
+    img.style.marginRight = '8px';
+    img.style.marginBottom = '8px';
+    img.style.marginLeft = safeInset + 'px';
+
+    normalizeRowForInline(img);
+    refreshToolbarActiveStates();
+  }
+
+  function applyFlowStyle(img, align, insetPx) {
+    if (align === 'inline') {
+      applyInlineLayout(img, insetPx);
+      return;
+    }
+
+    const pad = 14;
+    delete img.dataset.ilLayout;
+    img.dataset.ilAlign = align;
+    img.dataset.ilInset = String(Math.max(0, Math.min(180, Math.round(insetPx))));
+
+    img.style.position = 'static';
+    img.style.left = '';
+    img.style.top = '';
+    img.style.zIndex = '';
+    img.style.clear = '';
+    img.style.verticalAlign = '';
+    img.style.maxWidth = '100%';
+    img.style.shapeOutside = '';
+    img.style.shapeMargin = '';
+
+    if (align === 'left') {
+      img.style.display = 'block';
+      img.style.float = 'left';
+      img.style.marginTop = '6px';
+      img.style.marginRight = pad + 'px';
+      img.style.marginBottom = pad + 'px';
+      img.style.marginLeft = Math.round(img.dataset.ilInset) + 'px';
+    } else if (align === 'right') {
+      img.style.display = 'block';
+      img.style.float = 'right';
+      img.style.marginTop = '6px';
+      img.style.marginLeft = pad + 'px';
+      img.style.marginBottom = pad + 'px';
+      img.style.marginRight = Math.round(img.dataset.ilInset) + 'px';
+    } else {
+      img.style.float = 'none';
+      img.style.display = 'block';
+      img.style.marginTop = pad + 'px';
+      img.style.marginBottom = pad + 'px';
+      img.style.marginLeft = 'auto';
+      img.style.marginRight = 'auto';
+    }
+
+    refreshToolbarActiveStates();
+  }
+
+  function positionUI() {
+    if (!activeImg || !document.body.contains(activeImg)) {
+      hideUI();
+      return;
+    }
+    const r = activeImg.getBoundingClientRect();
+
+    if (handle) {
+      handle.style.display = 'block';
+      handle.style.left = (r.right - 8) + 'px';
+      handle.style.top = (r.bottom - 8) + 'px';
+    }
+
+    // Butonul rotund roșu "B" în stânga-sus a imaginii
+    const badgeSize = 34;
+    const bLeft = Math.max(6, Math.min(window.innerWidth - badgeSize - 6, r.left + 6));
+    const bTop = Math.max(6, Math.min(window.innerHeight - badgeSize - 6, r.top + 6));
+    badgeBtn.style.display = 'inline-flex';
+    badgeBtn.style.left = bLeft + 'px';
+    badgeBtn.style.top = bTop + 'px';
+
+    if (!toolbar) return;
+
+    if (!toolbarExpanded || mode) {
+      toolbar.style.display = 'none';
+      return;
+    }
+
+    toolbar.style.display = 'flex';
+    toolbar.style.flexWrap = 'wrap';
+    toolbar.style.gap = '4px';
+    toolbar.style.padding = '6px 22px 6px 8px';
+    toolbar.style.maxWidth = 'min(540px, calc(100vw - 16px))';
+
+    const tbW = toolbar.offsetWidth || 340;
+    const tbH = toolbar.offsetHeight || 42;
+
+    let left = bLeft + badgeSize + 8;
+    if (left + tbW > window.innerWidth - 8) {
+      left = Math.max(8, window.innerWidth - tbW - 8);
+    }
+
+    let top = bTop;
+    if (top + tbH > window.innerHeight - 8) {
+      top = Math.max(8, window.innerHeight - tbH - 12);
+    }
+
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+    refreshToolbarActiveStates();
+  }
+
+  function hideOverlays() {
+    indicator.style.display = 'none';
+    ghost.style.display = 'none';
+    dropPlan = null;
+  }
+
+  function hideUI() {
+    if (activeImg) activeImg.classList.remove('il-img-selected', 'il-img-dragging');
+    activeImg = null;
+    mode = null;
+    toolbarExpanded = false;
+    hideOverlays();
+    badgeBtn.style.display = 'none';
+    if (toolbar) toolbar.style.display = 'none';
+    if (handle) handle.style.display = 'none';
+  }
+
+  function selectImg(img) {
+    if (activeImg && activeImg !== img) {
+      activeImg.classList.remove('il-img-selected', 'il-img-dragging');
+      toolbarExpanded = false;
+    }
+    activeImg = img;
+    rotDeg = getRot(img);
+    img.classList.add('il-img-selected');
+    positionUI();
+  }
+
+  function serializeCleanProse(prose) {
+    const clone = prose.cloneNode(true);
+    clone.querySelectorAll('#il-img-toolbar, #il-img-badge-btn, #il-img-close-btn, #il-img-resize-handle, #il-img-drop-indicator, #il-img-drag-ghost').forEach((n) => n.remove());
+    clone.querySelectorAll('img').forEach((img) => {
+      img.classList.remove('il-img-selected', 'il-img-dragging');
+      img.removeAttribute('contenteditable');
+    });
+    return clone.innerHTML;
+  }
+
+  function syncProseElement(prose, immediate = false) {
+    if (!prose) return;
+
+    const cleanHtml = serializeCleanProse(prose);
+    const elWrapper = prose.closest('[data-el-index]') || prose.closest('[x-data]');
+    const alpineRoot = prose.closest('[x-data]') || document.body;
+    const alpineData = window.Alpine?.$data ? window.Alpine.$data(alpineRoot) : null;
+    const idxAttr = elWrapper?.getAttribute?.('data-el-index');
+    const idx = idxAttr !== null && idxAttr !== undefined ? Number(idxAttr) : -1;
+
+    if (alpineData?.currentPage?.elements && idx >= 0 && alpineData.currentPage.elements[idx]) {
+      alpineData.currentPage.elements[idx].html = cleanHtml;
+    }
+
+    prose.dispatchEvent(new Event('input', { bubbles: true }));
+    prose.dispatchEvent(new Event('change', { bubbles: true }));
+    prose.dispatchEvent(new FocusEvent('blur', { bubbles: false }));
+
+    const triggerSave = () => {
+      if (typeof alpineData?.saveCurrentPage === 'function') {
+        alpineData.saveCurrentPage();
+      } else if (typeof window.saveCurrentPage === 'function') {
+        window.saveCurrentPage();
+      }
+    };
+
+    clearTimeout(saveDebounceTimer);
+    if (immediate) {
+      triggerSave();
+    } else {
+      saveDebounceTimer = setTimeout(triggerSave, 300);
+    }
+  }
+
+  function syncEditorState(img, immediate = false) {
+    const prose = img?.closest?.('.prose');
+    if (prose) {
+      syncProseElement(prose, immediate);
+    }
+  }
+
+  function splitParagraphAtPoint(p, clientX, clientY) {
+    if (!document.caretRangeFromPoint) return null;
+    const range = document.caretRangeFromPoint(clientX, clientY);
+    if (!range || !p.contains(range.startContainer) || range.startContainer === activeImg) return null;
+
+    const afterRange = document.createRange();
+    afterRange.selectNodeContents(p);
+    afterRange.setStart(range.startContainer, range.startOffset);
+    const frag = afterRange.extractContents();
+
+    const hasText = (frag.textContent || '').trim().length > 0;
+    if (!hasText) return null;
+
+    const secondP = document.createElement('p');
+    secondP.className = p.className;
+    secondP.appendChild(frag);
+    p.parentNode.insertBefore(secondP, p.nextSibling);
+    return secondP;
+  }
+
+  function findInlineNeighborTarget(host, clientX, clientY) {
+    const imgs = Array.from(host.querySelectorAll('img')).filter((img) => img !== activeImg);
+    for (const other of imgs) {
+      const r = other.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const withinY = clientY >= r.top - 18 && clientY <= r.bottom + 18;
+      const withinX = clientX >= r.left - 14 && clientX <= r.right + 14;
+      if (withinY && withinX) {
+        const before = clientX < r.left + r.width / 2;
+        return { el: other, pos: before ? 'before' : 'after', rect: r, before };
+      }
+    }
+    return null;
+  }
+
+  function computeDropPlan(host, clientX, clientY) {
+    const rImg = activeImg.getBoundingClientRect();
+    ghost.src = activeImg.currentSrc || activeImg.src;
+    ghost.style.display = 'block';
+    ghost.style.width = rImg.width + 'px';
+    ghost.style.height = rImg.height + 'px';
+    ghost.style.transform = activeImg.style.transform || '';
+    ghost.style.left = (clientX - rImg.width / 2) + 'px';
+    ghost.style.top = (clientY - rImg.height / 2) + 'px';
+
+    const inlineNeighbor = findInlineNeighborTarget(host, clientX, clientY);
+    if (inlineNeighbor) {
+      const lineX = inlineNeighbor.before ? inlineNeighbor.rect.left : inlineNeighbor.rect.right;
+      indicator.style.display = 'block';
+      indicator.style.left = lineX + 'px';
+      indicator.style.width = '3px';
+      indicator.style.height = Math.max(36, inlineNeighbor.rect.height) + 'px';
+      indicator.style.top = inlineNeighbor.rect.top + 'px';
+      return {
+        el: inlineNeighbor.el,
+        pos: inlineNeighbor.pos,
+        align: 'inline',
+        insetPx: getInsetPx(activeImg)
+      };
+    }
+
+    indicator.style.height = '3px';
+
+    const blocks = Array.from(
+      host.querySelectorAll('p, figure, h1, h2, h3, h4, ul, ol, blockquote, .il-history-row')
+    ).filter((el) => el !== activeImg && !activeImg.contains(el));
+
+    if (blocks.length === 0) return null;
+
+    let best = null;
+    let bestDist = Infinity;
+    for (const el of blocks) {
+      const r = el.getBoundingClientRect();
+      if (r.height === 0) continue;
+      const midY = r.top + r.height / 2;
+      const dist = Math.abs(midY - clientY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = { el, rect: r, midY };
+      }
+    }
+    if (!best) return null;
+
+    const hr = host.getBoundingClientRect();
+    const relX = (clientX - hr.left) / Math.max(1, hr.width);
+    const align = activeImg.dataset.ilLayout === 'inline'
+      ? 'inline'
+      : (relX < 0.35 ? 'left' : (relX > 0.65 ? 'right' : 'center'));
+    const insetFromEdge = align === 'left'
+      ? Math.max(0, clientX - hr.left - 12)
+      : (align === 'right' ? Math.max(0, hr.right - clientX - 12) : 0);
+
+    const isInsideP = best.el.tagName === 'P' && clientY > best.rect.top + 8 && clientY < best.rect.bottom - 8;
+    const pos = isInsideP ? 'split-p' : (clientY < best.midY ? 'before' : 'after');
+
+    indicator.style.display = 'block';
+    indicator.style.left = Math.max(8, best.rect.left) + 'px';
+    indicator.style.width = Math.max(40, best.rect.width) + 'px';
+    indicator.style.top = (pos === 'before' ? best.rect.top : (pos === 'after' ? best.rect.bottom : clientY)) + 'px';
+
+    return { el: best.el, pos, align, insetPx: Math.min(180, Math.round(insetFromEdge * 0.5)) };
+  }
+
+  function commitDropPlan(img, plan) {
+    if (!plan || !plan.el || !plan.el.isConnected) return;
+
+    if (plan.pos === 'split-p' && plan.el.tagName === 'P') {
+      const secondP = splitParagraphAtPoint(plan.el, lastPointer.x, lastPointer.y);
+      if (secondP) {
+        plan.el.parentNode.insertBefore(img, secondP);
+      } else {
+        plan.el.prepend(img);
+      }
+    } else if (plan.pos === 'before') {
+      plan.el.parentNode.insertBefore(img, plan.el);
+    } else {
+      plan.el.parentNode.insertBefore(img, plan.el.nextSibling);
+    }
+
+    applyFlowStyle(img, plan.align, plan.insetPx);
+  }
+
+  badgeBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  badgeBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!activeImg) return;
+    toolbarExpanded = !toolbarExpanded;
+    positionUI();
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#il-img-toolbar') || e.target.closest('#il-img-badge-btn')) return;
+
+    if (e.target === handle && activeImg) {
+      e.preventDefault();
+      mode = 'resize';
+      startX = e.clientX;
+      startWidth = activeImg.getBoundingClientRect().width;
+      positionUI();
+      return;
+    }
+
+    const img = e.target.closest('.prose img');
+    if (img) {
+      e.preventDefault();
+      selectImg(img);
+      mode = 'drag';
+      startX = e.clientX;
+      lastPointer = { x: e.clientX, y: e.clientY };
+      img.classList.add('il-img-dragging');
+      positionUI();
+      return;
+    }
+
+    if (!e.target.closest('.prose')) {
+      hideUI();
+    }
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!activeImg || !mode) return;
+
+    if (mode === 'resize') {
+      const dx = e.clientX - startX;
+      const host = getHost(activeImg);
+      const maxW = host ? host.clientWidth : window.innerWidth;
+      const nextW = Math.max(70, Math.min(maxW, Math.round(startWidth + dx)));
+      activeImg.style.width = nextW + 'px';
+      activeImg.style.height = 'auto';
+      positionUI();
+      return;
+    }
+
+    lastPointer = { x: e.clientX, y: e.clientY };
+    if (rafId) return;
+
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      if (!activeImg || mode !== 'drag') return;
+      const host = getHost(activeImg);
+      if (!host) return;
+      dropPlan = computeDropPlan(host, lastPointer.x, lastPointer.y);
+      positionUI();
+    });
+  });
+
+  function finishDrag() {
+    if (!activeImg || !mode) return;
+    const img = activeImg;
+    const wasDrag = mode === 'drag';
+    const wasResize = mode === 'resize';
+    const plan = dropPlan;
+
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    mode = null;
+    hideOverlays();
+    img.classList.remove('il-img-dragging');
+
+    if (wasDrag && plan) {
+      commitDropPlan(img, plan);
+      syncEditorState(img, false);
+    } else if (wasResize) {
+      syncEditorState(img, false);
+    }
+    positionUI();
+  }
+
+  document.addEventListener('pointerup', finishDrag);
+  document.addEventListener('pointercancel', finishDrag);
+
+  if (toolbar) {
+    toolbar.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    toolbar.addEventListener('click', (e) => {
+      if (e.target.closest('#il-img-close-btn')) {
+        e.preventDefault();
+        e.stopPropagation();
+        toolbarExpanded = false;
+        positionUI();
+        return;
+      }
+
+      const btn = e.target.closest('button[data-act]');
+      if (!btn || !activeImg) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const act = btn.dataset.act;
+      const curAlign = activeImg.dataset.ilAlign || 'center';
+      let immediateSave = false;
+
+      if (act === 'delete') {
+        const imgToRemove = activeImg;
+        const prose = imgToRemove.closest('.prose');
+        const parentFigure = imgToRemove.closest('figure');
+
+        hideUI();
+
+        if (
+          parentFigure &&
+          parentFigure.querySelectorAll('img').length === 1 &&
+          !parentFigure.querySelector('figcaption')?.textContent?.trim()
+        ) {
+          parentFigure.remove();
+        } else {
+          imgToRemove.remove();
+        }
+
+        if (prose) {
+          syncProseElement(prose, true);
+        }
+        return;
+      }
+
+      if (act === 'left' || act === 'center' || act === 'right') {
+        applyFlowStyle(activeImg, act, getInsetPx(activeImg));
+        immediateSave = true;
+      } else if (act === 'inline') {
+        applyInlineLayout(activeImg, getInsetPx(activeImg));
+        immediateSave = true;
+      } else if (act === 'inset-plus') {
+        const step = activeImg.dataset.ilLayout === 'inline' ? 8 : 18;
+        applyFlowStyle(activeImg, curAlign === 'center' ? 'left' : curAlign, getInsetPx(activeImg) + step);
+        immediateSave = true;
+      } else if (act === 'inset-minus') {
+        const step = activeImg.dataset.ilLayout === 'inline' ? 8 : 18;
+        applyFlowStyle(activeImg, curAlign, getInsetPx(activeImg) - step);
+        immediateSave = true;
+      } else if (act === 'rot-l') {
+        setRot(activeImg, getRot(activeImg) - 90);
+        immediateSave = true;
+      } else if (act === 'rot-r') {
+        setRot(activeImg, getRot(activeImg) + 90);
+        immediateSave = true;
+      } else if (act === 'reset') {
+        delete activeImg.dataset.ilLayout;
+        activeImg.style.width = '';
+        activeImg.style.height = '';
+        activeImg.style.transform = '';
+        applyFlowStyle(activeImg, 'center', 0);
+        immediateSave = true;
+      }
+
+      positionUI();
+      syncEditorState(activeImg, immediateSave);
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toolbarExpanded) {
+      toolbarExpanded = false;
+      positionUI();
+    }
+  });
+
+  window.addEventListener('scroll', () => { hideOverlays(); if (activeImg) positionUI(); }, true);
+  window.addEventListener('resize', () => { hideOverlays(); if (activeImg) positionUI(); });
+})();
+</script>
+  
 </BaseLayout>
